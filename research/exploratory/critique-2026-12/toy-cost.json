@@ -1,0 +1,42 @@
+{
+ "cost_llm_like_catalog": {
+  "1_attempts_per_task": {
+   "rr_mean": 6.65,
+   "thompson_minus_rr": "+4.77 +/- 0.29",
+   "greedy_minus_rr": "+5.05 +/- 0.25",
+   "pooled_minus_rr": "+5.05 +/- 0.25"
+  },
+  "3_attempts_per_task": {
+   "rr_mean": 18.31,
+   "thompson_minus_rr": "-2.02 +/- 0.24",
+   "greedy_minus_rr": "-2.01 +/- 0.23",
+   "pooled_minus_rr": "-0.32 +/- 0.22"
+  },
+  "8_attempts_per_task": {
+   "rr_mean": 22.86,
+   "thompson_minus_rr": "-4.76 +/- 0.18",
+   "greedy_minus_rr": "-5.31 +/- 0.17",
+   "pooled_minus_rr": "-0.73 +/- 0.17"
+  }
+ },
+ "cost_llm_like_calibrated": {
+  "1_attempts_per_task": {
+   "rr_mean": 11.22,
+   "thompson_minus_rr": "+5.44 +/- 0.29",
+   "greedy_minus_rr": "+6.19 +/- 0.26",
+   "pooled_minus_rr": "+6.15 +/- 0.26"
+  },
+  "3_attempts_per_task": {
+   "rr_mean": 20.46,
+   "thompson_minus_rr": "+2.28 +/- 0.22",
+   "greedy_minus_rr": "+2.35 +/- 0.18",
+   "pooled_minus_rr": "+2.39 +/- 0.18"
+  },
+  "8_attempts_per_task": {
+   "rr_mean": 23.73,
+   "thompson_minus_rr": "+1.22 +/- 0.15",
+   "greedy_minus_rr": "+1.37 +/- 0.13",
+   "pooled_minus_rr": "+1.36 +/- 0.12"
+  }
+ }
+}

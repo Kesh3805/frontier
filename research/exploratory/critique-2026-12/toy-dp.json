@@ -1,0 +1,8 @@
+{
+ "dp": {
+  "instances": 300,
+  "greedy_optimal_share": 1.0,
+  "mean_relative_gap": 6.526685305558418e-17,
+  "worst_relative_gap": 3.806478941571964e-16
+ }
+}

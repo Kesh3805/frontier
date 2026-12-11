@@ -1,0 +1,51 @@
+{
+ "schema_version": "0.1",
+ "experiment_id": "x-critique-jeffreys-b1320",
+ "catalog": "catalog-v2-jeffreys.json",
+ "catalog_sha256": "d0f9ae6448fb20813a3544fb0806a6195b0ec1bbad38ab2d0368850147e32c48",
+ "server": {
+  "program": "python",
+  "args": [
+   "-m",
+   "frontier_py.realtasks.server",
+   "--suite-version",
+   "2",
+   "--charge-model",
+   "measured"
+  ],
+  "cwd": "../../../python"
+ },
+ "policies": [
+  {
+   "kind": "round_robin"
+  },
+  {
+   "kind": "thompson",
+   "prior_strength": 2.0,
+   "use_hints": true
+  },
+  {
+   "kind": "ucb",
+   "prior_strength": 2.0,
+   "use_hints": true,
+   "beta": 0.0
+  }
+ ],
+ "seed_start": 9001,
+ "seeds": 100,
+ "run": {
+  "seed": 0,
+  "workers": 8,
+  "budget_units": 1320.0,
+  "attempt_cap_units": 3.0,
+  "verify_cost_units": 11.6,
+  "crash_prob": 0.0,
+  "max_attempts_per_task": 64,
+  "max_parallel_per_task": 1,
+  "prior_cost": 1.0,
+  "policy": {
+   "kind": "round_robin"
+  }
+ },
+ "shuffle_problem_order": true
+}

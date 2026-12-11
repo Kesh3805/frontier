@@ -76,7 +76,9 @@ failed predictions.
    was disclosed, fixed and re-run; no frozen verdict changed.
 
 Program-level hypothesis status is kept in
-[`docs/research/scope.md`](docs/research/scope.md).
+[`docs/research/scope.md`](docs/research/scope.md). A critical review of
+these claims, with exploratory checks that are not preregistered, is in
+[`docs/research/critique-2026-12.md`](docs/research/critique-2026-12.md).
 
 ---
 
