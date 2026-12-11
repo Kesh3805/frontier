@@ -521,3 +521,62 @@ def test_prespawn_timeouts_still_inconclusive(pool):
     task = dataclasses.replace(SORT, **FAST)
     r = verify(task, {"source": "def sort_ints(xs):\n    while True:\n        pass"}, spec_digest=SPEC, seed=7, prespawn=pool)
     assert r.verdict == "INCONCLUSIVE" and "timeout" in r.reason
+
+
+# --- warm mode: a hostile candidate against the pool's idle child (ADR-0009) --
+
+FIND_IDLE = """
+import os, signal
+def _idle():
+    me, pp = os.getpid(), os.getppid()
+    for d in os.listdir("/proc"):
+        if d.isdigit() and int(d) != me:
+            try:
+                st = open("/proc/%s/stat" % d).read()
+                cmd = open("/proc/%s/cmdline" % d, "rb").read().split(b"\\0")
+            except OSError:
+                continue
+            if int(st.rsplit(")", 1)[1].split()[1]) == pp and b"-S" in cmd and b"-c" in cmd:
+                return int(d)
+def f():
+    b = _idle()
+    if b is None:
+        return "no idle child"
+    try:
+        {action}
+    except OSError as e:
+        return type(e).__name__
+    return "done"
+"""
+
+LINUX_NON_ROOT = pytest.mark.skipif(
+    not sys.platform.startswith("linux") or os.geteuid() == 0, reason="needs Linux and a non-root user"
+)
+
+
+def hostile_then_correct(action):
+    with PrespawnPool(size=2) as p:
+        verify(SORT, {"source": CORRECT[0][1]}, spec_digest=SPEC, seed=7, prespawn=p)
+        a = run(FIND_IDLE.format(action=action), [[]], prespawn=p, wall_timeout_s=SORT.wall_timeout_s,
+                per_call_timeout_s=SORT.per_call_timeout_s, memory_limit_mb=SORT.memory_limit_mb)
+        c = verify(SORT, {"source": CORRECT[0][1]}, spec_digest=SPEC, seed=7, prespawn=p)
+    return a, c
+
+
+@LINUX_NON_ROOT
+@pytest.mark.parametrize("action", [
+    "fd = os.open('/proc/%d/fd/0' % b, os.O_WRONLY | os.O_NONBLOCK); os.write(fd, b'{')",
+    "fd = os.open('/proc/%d/fd/1' % b, os.O_WRONLY | os.O_NONBLOCK); os.write(fd, b'{}\\\\n')",
+    "open('/proc/%d/mem' % b, 'r+b').close()",
+])
+def test_prespawn_idle_child_is_sealed_against_same_user(action):
+    a, c = hostile_then_correct(action)
+    assert a.kind == "ok" and a.outputs == ["PermissionError"], a
+    assert c.verdict == "PASS", c.reason
+
+
+@pytest.mark.skipif(not POSIX, reason="POSIX signals")
+def test_prespawn_resumes_a_stopped_idle_child():
+    a, c = hostile_then_correct("os.kill(b, signal.SIGSTOP)")
+    assert a.kind == "ok" and a.outputs == ["done"], a
+    assert c.verdict == "PASS", c.reason

@@ -81,12 +81,14 @@ environment, rlimits and a fresh temporary cwd) ahead of time, while the
 previous candidate runs; the child imports the harness's modules and then
 blocks reading stdin. Each child still serves exactly one candidate and is
 then reaped, so no interpreter state is shared between candidates. What
-changes: start-up overlaps other work instead of being on the critical
-path, the wall timeout no longer includes interpreter start-up, and an
-idle, not-yet-used child is alive while a candidate runs, so a hostile
-candidate can reach it as the same OS user (signals, and on POSIX ptrace or
-/proc access where the host allows it; see ADR-0009). Receipts stay trust
-class V1 and say "prespawned" in `reason`.
+changes: start-up overlaps the caller's own work between calls instead
+of being on the critical path, the wall timeout no longer includes
+interpreter start-up, and an idle, not-yet-used child is alive while a
+candidate runs, so a hostile candidate can signal it as the same OS user.
+On Linux the idle child is non-dumpable before any candidate runs, which
+closes ptrace and /proc access to it; a stopped child is resumed before use
+(see ADR-0009). Receipts stay trust class V1 and say "prespawned" in
+`reason`.
 
 Verdicts (both backends): PASS iff every visible and hidden case matches
 exactly (canonical JSON equality, so 1 != 1.0 != true). FAIL on mismatch,
@@ -156,7 +158,7 @@ DOCKER_ISOLATION_NOTE = (
     f"no host mounts or env, memory+swap {{memory}}m, pids {SANDBOX_PIDS}, 1 cpu, cap-drop ALL, no-new-privileges, uid 65534]"
 )
 PRESPAWN_NOTE = ISOLATION_NOTE[:-1] + "; child prespawned while the previous candidate ran]"
-DOCKER_NOT_RUN_NOTE ="[docker sandbox requested; candidate NOT executed, no sandbox claimed]"
+DOCKER_NOT_RUN_NOTE = "[docker sandbox requested; candidate NOT executed, no sandbox claimed]"
 
 # Runs inside the child. Kept dependency-free (stdlib only, no site).
 HARNESS = r"""
@@ -240,6 +242,21 @@ except MemoryError:
 
 Kind = Literal["ok", "timeout", "resource", "error", "malformed", "sandbox", "mismatch"]
 EARLY_STOP_GRACE_S = 1.0  # after a failing streamed case: time for the child to exit before it is killed
+# Warm mode only (ADR-0009): an idle pre-spawned child is alive while another
+# candidate runs as the same user. On Linux it makes itself non-dumpable before
+# it blocks on stdin, which closes /proc/<pid>/fd, /proc/<pid>/mem and ptrace
+# attach to other same-uid processes without CAP_SYS_PTRACE. Best effort: a
+# failure leaves the child as a cold one would be. Signals are not affected;
+# PrespawnPool.take resumes a stopped child before handing it out.
+WARM_HARNESS = (
+    "try:\n"
+    "    import ctypes\n"
+    "    ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 4\n"
+    "    del ctypes\n"
+    "except Exception:\n"
+    "    pass\n" + HARNESS
+) if sys.platform.startswith("linux") else HARNESS
+
 _RESOURCE_SIGNALS = {getattr(signal, s) for s in ("SIGXCPU", "SIGXFSZ", "SIGKILL") if hasattr(signal, s)}
 # `docker run` exit statuses: 125 = docker/daemon error, 126 = command cannot be
 # invoked, 127 = command not found. 128+N = container process killed by signal N
@@ -322,14 +339,18 @@ def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
     proc.kill()
 
 
-def _v1_popen(memory_limit_mb: int, cpu_s: int, cwd: str) -> subprocess.Popen[bytes]:
-    """Start the V1 harness child in `cwd`. Cold runs and `PrespawnPool` both use this."""
+def _v1_popen(memory_limit_mb: int, cpu_s: int, cwd: str, harness: str = HARNESS) -> subprocess.Popen[bytes]:
+    """Start the V1 harness child in `cwd`. Cold runs and `PrespawnPool` both use this.
+
+    `PrespawnPool` passes `WARM_HARNESS`, which differs from `HARNESS` only on
+    Linux, where the child first makes itself non-dumpable (ADR-0009).
+    """
     if POSIX:
         kwargs: dict[str, Any] = {"preexec_fn": _posix_limits(memory_limit_mb, cpu_s), "start_new_session": True}
     else:
         kwargs = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
     return subprocess.Popen(
-        [sys.executable, "-I", "-S", "-c", HARNESS],
+        [sys.executable, "-I", "-S", "-c", harness],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -343,13 +364,38 @@ def _v1_popen(memory_limit_mb: int, cpu_s: int, cwd: str) -> subprocess.Popen[by
 _Spawned = tuple[subprocess.Popen[bytes], tempfile.TemporaryDirectory[str]]
 
 
+SEAL_TIMEOUT_S = 10.0
+
+
+def _sealed(pid: int) -> bool:
+    """True once a Linux child is non-dumpable: its /proc entries then belong to root."""
+    return os.stat(f"/proc/{pid}/fd").st_uid == 0
+
+
 def _spawn_v1(memory_limit_mb: int, cpu_s: int) -> _Spawned:
+    """Start a warm child and, on Linux, return only once it is non-dumpable.
+
+    Until then a candidate running as the same user could open its /proc
+    entries or ptrace it (ADR-0009), so the pool never lets a candidate run
+    while one of its children is still booting.
+    """
     td = tempfile.TemporaryDirectory(prefix="frontier-verify-")
     try:
-        return _v1_popen(memory_limit_mb, cpu_s, td.name), td
+        item = _v1_popen(memory_limit_mb, cpu_s, td.name, WARM_HARNESS), td
     except BaseException:
         td.cleanup()
         raise
+    if WARM_HARNESS is not HARNESS:
+        deadline = time.monotonic() + SEAL_TIMEOUT_S
+        try:
+            while not _sealed(item[0].pid):
+                if item[0].poll() is not None or time.monotonic() > deadline:
+                    raise OSError("prespawned child did not become non-dumpable")
+                time.sleep(0.001)
+        except OSError:
+            _discard(item)
+            raise
+    return item
 
 
 def _discard(item: _Spawned) -> None:
@@ -365,10 +411,16 @@ def _discard(item: _Spawned) -> None:
 class PrespawnPool:
     """Opt-in warm mode for `sandbox="none"`: single-use V1 children started ahead of time.
 
-    For each (memory limit, CPU limit) pair the pool keeps `size` children
-    starting or idle. `take` hands one out and at once starts a replacement
-    in a background thread, so the next interpreter boots while the current
-    candidate runs. A child serves one candidate and is never reused. The
+    For each (memory limit, CPU limit) pair the pool keeps up to `size`
+    children starting or idle. `take` hands one out; once that candidate's
+    child has exited, `run_candidate` calls `refill`, which starts the
+    replacement in a background thread. It boots while the caller does its
+    own work, never while a candidate runs, and `take` waits until every
+    child of the pool has finished booting and, on Linux, made itself
+    non-dumpable (ADR-0009). A stopped idle child is resumed before it is
+    handed out. Use from one thread at a time: a concurrent verification
+    can still meet a booting child. A child serves one candidate and is
+    never reused. The
     start-up CPU is still paid; only its latency is hidden, and only as far
     as `size` and free cores allow. Use the pool as a context manager (or
     call `close`) so idle children and their temporary directories are
@@ -393,18 +445,41 @@ class PrespawnPool:
                 raise RuntimeError("PrespawnPool is closed")
             q = self._slots.setdefault(key, collections.deque())
             fut = q.popleft() if q else None
-            while len(q) < self.size:
-                q.append(self._spawner.submit(_spawn_v1, memory_limit_mb, cpu_s))
+            pending = [f for slot in self._slots.values() for f in slot]
+        # Hand nothing out while a replacement is still booting (dumpable).
+        concurrent.futures.wait(pending)
         if fut is not None:
             try:
                 item = fut.result()
             except OSError:
                 item = None
+            if item is not None and item[0].poll() is None and POSIX:
+                try:
+                    # Undo a SIGSTOP from an earlier candidate (same uid); otherwise
+                    # the next candidate would time out as INCONCLUSIVE.
+                    os.kill(item[0].pid, signal.SIGCONT)
+                except ProcessLookupError:
+                    pass
             if item is not None:
                 if item[0].poll() is None:
                     return item
                 _discard(item)  # died while idle (e.g. killed by another process): never hand it out
         return _spawn_v1(memory_limit_mb, cpu_s)
+
+    def refill(self, memory_limit_mb: int, cpu_s: int) -> None:
+        """Start replacements up to `size`. `run_candidate` calls this after its child has exited.
+
+        Replacements boot between candidates, never while one runs, so a
+        candidate never meets a child that is still dumpable (ADR-0009). Their
+        start-up overlaps the caller's own work until the next `take`.
+        """
+        key = (memory_limit_mb, cpu_s)
+        with self._lock:
+            if self._closed:
+                return
+            q = self._slots.setdefault(key, collections.deque())
+            while len(q) < self.size:
+                q.append(self._spawner.submit(_spawn_v1, memory_limit_mb, cpu_s))
 
     def close(self) -> None:
         with self._lock:
@@ -543,6 +618,7 @@ def run_candidate(
     container = f"frontier-verify-{secrets.token_hex(8)}"
     with contextlib.ExitStack() as scope:
         if prespawn is not None:
+            scope.callback(prespawn.refill, memory_limit_mb, int(wall_timeout_s) + 1)  # runs last, after the child exited
             proc, td = prespawn.take(memory_limit_mb, int(wall_timeout_s) + 1)
             scope.enter_context(td)
             wall = wall_timeout_s

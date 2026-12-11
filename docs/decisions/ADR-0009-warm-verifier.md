@@ -21,9 +21,16 @@ Add an opt-in warm mode for `sandbox="none"`:
   cwd. Cold runs and the pool share one function, `_v1_popen`.
 - A pre-spawned child boots, imports the harness's modules and then blocks
   reading stdin. It holds no nonce, inputs or source until it is taken.
-- `take` hands out one child and at once starts a replacement in a
+- `take` hands out one child. Once that candidate's child has exited,
+  `run_candidate` calls `refill`, which starts the replacement in a
   background thread. Up to `size` children per (memory, CPU) limit pair are
-  starting or idle.
+  starting or idle. Replacements boot between candidates, never while one
+  runs (see "Checked on Linux" below).
+- On Linux the warm child runs `WARM_HARNESS`: `prctl(PR_SET_DUMPABLE, 0)`
+  first, then the cold harness. A child is put in the pool only once it is
+  non-dumpable (its `/proc/<pid>` entries then belong to root), and `take`
+  waits until every child of the pool is. `take` sends `SIGCONT` before it
+  hands a child out.
 - Each child serves exactly one candidate and is then reaped, as in a cold
   run. A child that died while idle is discarded and never handed out.
 - The protocol is unchanged: a per-run nonce, a duplicated result
@@ -162,10 +169,58 @@ wise on POSIX, for the reason given under Threat model.
   raises). Pre-creating containers would attack V2's larger start-up cost
   and needs its own analysis.
 - **Before warm mode is used for a preregistered result,** at least:
-  - make the idle child non-dumpable on Linux (`PR_SET_DUMPABLE = 0`, which
-    closes `/proc/B/fd` and `/proc/B/mem` to other same-uid processes),
-    accepting that this makes the child's start-up differ from cold V1;
-  - record the warm mode, and the pool size, in the run manifest.
+  - ~~make the idle child non-dumpable on Linux~~ done, with the ordering
+    change below; this makes the warm child's start-up differ from cold V1
+    (one `ctypes` import and one `prctl`);
+  - record the warm mode, and the pool size, in the run manifest (not done:
+    the Rust runner does not use warm mode yet).
+- **One thread at a time.** A verification running concurrently with
+  another can still meet a child that is booting, and so still dumpable.
+
+## Checked on Linux (2026-12-11)
+A probe (`scripts/warm_isolation_probe.py`) runs a hostile candidate A in
+warm mode with `size=2`. A finds an idle child B of the same parent, attacks
+it, and reports what the kernel allowed; then a correct `sort_ints`
+candidate C is verified through the same pool. Five repetitions per attack,
+non-root user, Linux 6.18 without Yama (ptrace scope 0 behaviour). The
+same probe gave identical results, row for row, on a second host (Debian,
+kernel 6.18.60, uid 1000, Python 3.13.5, also without Yama).
+
+| Attack by A on idle B | Prototype as first written: A / C | After this change: A / C |
+|---|---|---|
+| none (control) | — / PASS 5 of 5 | — / PASS 5 of 5 |
+| `SIGKILL` | allowed / PASS 5 of 5 | allowed / PASS 5 of 5 |
+| `SIGSTOP` | allowed / **INCONCLUSIVE 5 of 5** (20 s wall timeout) | allowed / PASS 5 of 5 |
+| `setpriority` to 19 | allowed / PASS 5 of 5 | allowed / PASS 5 of 5 |
+| read `/proc/B/environ` | allowed / PASS 5 of 5 | EACCES / PASS 5 of 5 |
+| write `/proc/B/fd/0` (B's request pipe) | allowed / **FAIL 5 of 5** | EACCES / PASS 5 of 5 |
+| write `/proc/B/fd/1` (B's result pipe) | allowed / **FAIL 5 of 5** | EACCES / PASS 5 of 5 |
+| `PTRACE_SEIZE` B | allowed / PASS 5 of 5 | EPERM / PASS 5 of 5 |
+| write back 8 bytes of `/proc/B/mem` | allowed / PASS 5 of 5 | EACCES / PASS 5 of 5 |
+
+So the threat model above held, with two corrections:
+
+- **`SIGSTOP` was missing.** A stopped child is not dead, so the old `take`
+  handed it out and the next candidate timed out. `take` now resumes it.
+- **Non-dumpable alone did not help.** With the replacement started inside
+  `take`, it booted while A ran, and A reached it before its `prctl`: all
+  attacks above still worked 5 of 5 with only `WARM_HARNESS` added. Moving
+  the replacement to after A's exit, and waiting for every child to be
+  sealed before the next candidate, closes the window. A `PTRACE_SEIZE` or
+  `/proc/B/mem` write is the step a false PASS for the next candidate would
+  need, so this also removes that route on Linux.
+
+Kill and renice still work and still cost only a false FAIL or a slower
+next candidate, never a false PASS. Windows is unchanged and untested.
+
+Cost of the change (informal, `scripts/time_warm_verifier.py`, 20
+repetitions, same host): median per-call time relative to cold was 0.42
+(size 1) and 0.33 (size 4) back to back, and 0.31 with a 150 ms gap, before;
+after, 0.72 and 0.55 back to back, and 0.34 and 0.37 with the gap. On the
+second host: 0.40 and 0.38 back to back and 0.39 with the gap before; 0.76
+and 0.57 back to back and 0.39 with the gap after. Start-up is now hidden
+only behind the caller's own time between calls, not behind the previous
+candidate. These are not findings.
 - **Measurements:** an informal dev timing script is
   `scripts/time_warm_verifier.py`. Its numbers are not a finding: a finding
   needs a frozen preregistration.
