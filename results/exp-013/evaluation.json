@@ -1,0 +1,1025 @@
+{
+ "b330": {
+  "means": {
+   "round_robin": {
+    "sim_true_solved": 8.48,
+    "attempts": 24.95,
+    "dead_share": 0.2393,
+    "high_dead_share": 0.091,
+    "low_solvable_share": 0.2414,
+    "high_dead_attempts": 2.27,
+    "low_solvable_attempts": 6.02,
+    "low_dead_attempts": 3.7,
+    "high_solvable_attempts": 7.9,
+    "low_solvable_solved": 1.26,
+    "high_solvable_solved": 5.29
+   },
+   "thompson(k=2,hints=true)": {
+    "sim_true_solved": 10.92,
+    "attempts": 28.41,
+    "dead_share": 0.2579,
+    "high_dead_share": 0.2579,
+    "low_solvable_share": 0.0,
+    "high_dead_attempts": 7.46,
+    "low_solvable_attempts": 0.0,
+    "low_dead_attempts": 0.0,
+    "high_solvable_attempts": 13.82,
+    "low_solvable_solved": 0.0,
+    "high_solvable_solved": 8.08
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "sim_true_solved": 11.21,
+    "attempts": 27.91,
+    "dead_share": 0.2186,
+    "high_dead_share": 0.2186,
+    "low_solvable_share": 0.0003,
+    "high_dead_attempts": 6.21,
+    "low_solvable_attempts": 0.01,
+    "low_dead_attempts": 0.0,
+    "high_solvable_attempts": 13.23,
+    "low_solvable_solved": 0.0,
+    "high_solvable_solved": 7.95
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "sim_true_solved": 10.79,
+    "attempts": 27.85,
+    "dead_share": 0.249,
+    "high_dead_share": 0.2319,
+    "low_solvable_share": 0.0272,
+    "high_dead_attempts": 6.53,
+    "low_solvable_attempts": 0.76,
+    "low_dead_attempts": 0.48,
+    "high_solvable_attempts": 13.15,
+    "low_solvable_solved": 0.13,
+    "high_solvable_solved": 7.88
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "sim_true_solved": 11.01,
+    "attempts": 26.96,
+    "dead_share": 0.2087,
+    "high_dead_share": 0.1787,
+    "low_solvable_share": 0.0458,
+    "high_dead_attempts": 4.87,
+    "low_solvable_attempts": 1.23,
+    "low_dead_attempts": 0.81,
+    "high_solvable_attempts": 12.45,
+    "low_solvable_solved": 0.32,
+    "high_solvable_solved": 7.68
+   },
+   "thompson(k=2,hints=false)": {
+    "sim_true_solved": 8.66,
+    "attempts": 25.22,
+    "dead_share": 0.2371,
+    "high_dead_share": 0.1021,
+    "low_solvable_share": 0.2281,
+    "high_dead_attempts": 2.59,
+    "low_solvable_attempts": 5.75,
+    "low_dead_attempts": 3.4,
+    "high_solvable_attempts": 8.1,
+    "low_solvable_solved": 1.23,
+    "high_solvable_solved": 5.26
+   }
+  },
+  "vs_rr": {
+   "thompson(k=2,hints=true)": {
+    "diff": 2.44,
+    "ci": [
+     2.11,
+     2.77
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": 2.73,
+    "ci": [
+     2.39,
+     3.07
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": 2.31,
+    "ci": [
+     1.99,
+     2.63
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": 2.53,
+    "ci": [
+     2.21,
+     2.86
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": 0.18,
+    "ci": [
+     -0.19,
+     0.5402
+    ]
+   }
+  },
+  "vs_thompson": {
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": 0.29,
+    "ci": [
+     0.12,
+     0.46
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": -0.13,
+    "ci": [
+     -0.28,
+     0.02
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": 0.09,
+    "ci": [
+     -0.09,
+     0.28
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": -2.26,
+    "ci": [
+     -2.63,
+     -1.9
+    ]
+   }
+  },
+  "factorial_solves": {
+   "high_main": {
+    "diff": 0.255,
+    "ci": [
+     0.13,
+     0.38
+    ]
+   },
+   "low_main": {
+    "diff": -0.165,
+    "ci": [
+     -0.29,
+     -0.04
+    ]
+   },
+   "interaction": {
+    "diff": -0.07,
+    "ci": [
+     -0.35,
+     0.21
+    ]
+   }
+  },
+  "factorial_solves_97.5": {
+   "high_main": {
+    "diff": 0.255,
+    "ci": [
+     0.115,
+     0.4
+    ]
+   },
+   "low_main": {
+    "diff": -0.165,
+    "ci": [
+     -0.305,
+     -0.025
+    ]
+   },
+   "interaction": {
+    "diff": -0.07,
+    "ci": [
+     -0.39,
+     0.25
+    ]
+   }
+  },
+  "factorial_high_dead_share": {
+   "high_main": {
+    "diff": -0.0463,
+    "ci": [
+     -0.0564,
+     -0.0364
+    ]
+   },
+   "low_main": {
+    "diff": -0.0329,
+    "ci": [
+     -0.0431,
+     -0.0231
+    ]
+   },
+   "interaction": {
+    "diff": -0.0139,
+    "ci": [
+     -0.0314,
+     0.0042
+    ]
+   }
+  },
+  "factorial_high_dead_attempts": {
+   "high_main": {
+    "diff": -1.455,
+    "ci": [
+     -1.82,
+     -1.105
+    ]
+   },
+   "low_main": {
+    "diff": -1.135,
+    "ci": [
+     -1.5001,
+     -0.78
+    ]
+   },
+   "interaction": {
+    "diff": -0.41,
+    "ci": [
+     -1.03,
+     0.23
+    ]
+   }
+  },
+  "factorial_low_solvable_share": {
+   "high_main": {
+    "diff": 0.0095,
+    "ci": [
+     0.0048,
+     0.014
+    ]
+   },
+   "low_main": {
+    "diff": 0.0363,
+    "ci": [
+     0.0323,
+     0.0405
+    ]
+   },
+   "interaction": {
+    "diff": 0.0182,
+    "ci": [
+     0.0087,
+     0.0276
+    ]
+   }
+  },
+  "factorial_low_solvable_attempts": {
+   "high_main": {
+    "diff": 0.24,
+    "ci": [
+     0.11,
+     0.365
+    ]
+   },
+   "low_main": {
+    "diff": 0.99,
+    "ci": [
+     0.88,
+     1.105
+    ]
+   },
+   "interaction": {
+    "diff": 0.46,
+    "ci": [
+     0.2,
+     0.7102
+    ]
+   }
+  },
+  "factorial_low_solvable_solved": {
+   "high_main": {
+    "diff": 0.095,
+    "ci": [
+     0.04,
+     0.155
+    ]
+   },
+   "low_main": {
+    "diff": 0.225,
+    "ci": [
+     0.16,
+     0.295
+    ]
+   },
+   "interaction": {
+    "diff": 0.19,
+    "ci": [
+     0.08,
+     0.31
+    ]
+   }
+  },
+  "factorial_dead_share": {
+   "high_main": {
+    "diff": -0.0398,
+    "ci": [
+     -0.0504,
+     -0.0294
+    ]
+   },
+   "low_main": {
+    "diff": -0.0094,
+    "ci": [
+     -0.0196,
+     0.0006
+    ]
+   },
+   "interaction": {
+    "diff": -0.001,
+    "ci": [
+     -0.0192,
+     0.0183
+    ]
+   }
+  }
+ },
+ "b1320": {
+  "means": {
+   "round_robin": {
+    "sim_true_solved": 19.44,
+    "attempts": 112.96,
+    "dead_share": 0.3837,
+    "high_dead_share": 0.1449,
+    "low_solvable_share": 0.2633,
+    "high_dead_attempts": 16.42,
+    "low_solvable_attempts": 29.68,
+    "low_dead_attempts": 27.02,
+    "high_solvable_attempts": 21.18,
+    "low_solvable_solved": 4.37,
+    "high_solvable_solved": 9.63
+   },
+   "thompson(k=2,hints=true)": {
+    "sim_true_solved": 18.6,
+    "attempts": 179.25,
+    "dead_share": 0.5777,
+    "high_dead_share": 0.5294,
+    "low_solvable_share": 0.0607,
+    "high_dead_attempts": 95.28,
+    "low_solvable_attempts": 10.79,
+    "low_dead_attempts": 8.62,
+    "high_solvable_attempts": 36.75,
+    "low_solvable_solved": 1.97,
+    "high_solvable_solved": 10.3
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "sim_true_solved": 18.61,
+    "attempts": 176.99,
+    "dead_share": 0.571,
+    "high_dead_share": 0.5199,
+    "low_solvable_share": 0.0628,
+    "high_dead_attempts": 92.43,
+    "low_solvable_attempts": 11.02,
+    "low_dead_attempts": 8.97,
+    "high_solvable_attempts": 36.32,
+    "low_solvable_solved": 1.98,
+    "high_solvable_solved": 10.29
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "sim_true_solved": 19.02,
+    "attempts": 141.05,
+    "dead_share": 0.4904,
+    "high_dead_share": 0.366,
+    "low_solvable_share": 0.149,
+    "high_dead_attempts": 51.91,
+    "low_solvable_attempts": 20.91,
+    "low_dead_attempts": 17.52,
+    "high_solvable_attempts": 29.11,
+    "low_solvable_solved": 3.36,
+    "high_solvable_solved": 9.95
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "sim_true_solved": 19.19,
+    "attempts": 135.29,
+    "dead_share": 0.4678,
+    "high_dead_share": 0.3295,
+    "low_solvable_share": 0.1646,
+    "high_dead_attempts": 44.86,
+    "low_solvable_attempts": 22.15,
+    "low_dead_attempts": 18.71,
+    "high_solvable_attempts": 27.13,
+    "low_solvable_solved": 3.47,
+    "high_solvable_solved": 9.89
+   },
+   "thompson(k=2,hints=false)": {
+    "sim_true_solved": 19.07,
+    "attempts": 122.29,
+    "dead_share": 0.4383,
+    "high_dead_share": 0.233,
+    "low_solvable_share": 0.22,
+    "high_dead_attempts": 28.7,
+    "low_solvable_attempts": 26.77,
+    "low_dead_attempts": 25.11,
+    "high_solvable_attempts": 22.95,
+    "low_solvable_solved": 4.07,
+    "high_solvable_solved": 9.67
+   }
+  },
+  "vs_rr": {
+   "thompson(k=2,hints=true)": {
+    "diff": -0.84,
+    "ci": [
+     -1.19,
+     -0.49
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": -0.83,
+    "ci": [
+     -1.19,
+     -0.48
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": -0.42,
+    "ci": [
+     -0.67,
+     -0.18
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": -0.25,
+    "ci": [
+     -0.49,
+     -0.02
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": -0.37,
+    "ci": [
+     -0.54,
+     -0.2
+    ]
+   }
+  },
+  "vs_thompson": {
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": 0.01,
+    "ci": [
+     -0.14,
+     0.16
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": 0.42,
+    "ci": [
+     0.15,
+     0.7
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": 0.59,
+    "ci": [
+     0.33,
+     0.86
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": 0.47,
+    "ci": [
+     0.14,
+     0.8
+    ]
+   }
+  },
+  "factorial_solves": {
+   "high_main": {
+    "diff": 0.09,
+    "ci": [
+     -0.015,
+     0.195
+    ]
+   },
+   "low_main": {
+    "diff": 0.5,
+    "ci": [
+     0.25,
+     0.755
+    ]
+   },
+   "interaction": {
+    "diff": 0.16,
+    "ci": [
+     -0.07,
+     0.39
+    ]
+   }
+  },
+  "factorial_solves_97.5": {
+   "high_main": {
+    "diff": 0.09,
+    "ci": [
+     -0.03,
+     0.21
+    ]
+   },
+   "low_main": {
+    "diff": 0.5,
+    "ci": [
+     0.2199,
+     0.79
+    ]
+   },
+   "interaction": {
+    "diff": 0.16,
+    "ci": [
+     -0.1,
+     0.42
+    ]
+   }
+  },
+  "factorial_high_dead_share": {
+   "high_main": {
+    "diff": -0.023,
+    "ci": [
+     -0.026,
+     -0.0201
+    ]
+   },
+   "low_main": {
+    "diff": -0.1769,
+    "ci": [
+     -0.1849,
+     -0.1691
+    ]
+   },
+   "interaction": {
+    "diff": -0.027,
+    "ci": [
+     -0.0335,
+     -0.0206
+    ]
+   }
+  },
+  "factorial_high_dead_attempts": {
+   "high_main": {
+    "diff": -4.95,
+    "ci": [
+     -5.705,
+     -4.22
+    ]
+   },
+   "low_main": {
+    "diff": -45.47,
+    "ci": [
+     -47.805,
+     -43.175
+    ]
+   },
+   "interaction": {
+    "diff": -4.2,
+    "ci": [
+     -5.77,
+     -2.63
+    ]
+   }
+  },
+  "factorial_low_solvable_share": {
+   "high_main": {
+    "diff": 0.0088,
+    "ci": [
+     0.0072,
+     0.0105
+    ]
+   },
+   "low_main": {
+    "diff": 0.0951,
+    "ci": [
+     0.0909,
+     0.0994
+    ]
+   },
+   "interaction": {
+    "diff": 0.0136,
+    "ci": [
+     0.0098,
+     0.0173
+    ]
+   }
+  },
+  "factorial_low_solvable_attempts": {
+   "high_main": {
+    "diff": 0.735,
+    "ci": [
+     0.505,
+     0.96
+    ]
+   },
+   "low_main": {
+    "diff": 10.625,
+    "ci": [
+     10.085,
+     11.155
+    ]
+   },
+   "interaction": {
+    "diff": 1.01,
+    "ci": [
+     0.5,
+     1.51
+    ]
+   }
+  },
+  "factorial_low_solvable_solved": {
+   "high_main": {
+    "diff": 0.06,
+    "ci": [
+     -0.025,
+     0.15
+    ]
+   },
+   "low_main": {
+    "diff": 1.44,
+    "ci": [
+     1.235,
+     1.645
+    ]
+   },
+   "interaction": {
+    "diff": 0.1,
+    "ci": [
+     -0.1,
+     0.3
+    ]
+   }
+  },
+  "factorial_dead_share": {
+   "high_main": {
+    "diff": -0.0147,
+    "ci": [
+     -0.0177,
+     -0.0117
+    ]
+   },
+   "low_main": {
+    "diff": -0.0952,
+    "ci": [
+     -0.1037,
+     -0.0869
+    ]
+   },
+   "interaction": {
+    "diff": -0.0159,
+    "ci": [
+     -0.0221,
+     -0.0098
+    ]
+   }
+  }
+ },
+ "b2640": {
+  "means": {
+   "round_robin": {
+    "sim_true_solved": 22.91,
+    "attempts": 271.53,
+    "dead_share": 0.5503,
+    "high_dead_share": 0.2325,
+    "low_solvable_share": 0.2098,
+    "high_dead_attempts": 63.67,
+    "low_solvable_attempts": 56.39,
+    "low_dead_attempts": 86.5,
+    "high_solvable_attempts": 34.84,
+    "low_solvable_solved": 6.19,
+    "high_solvable_solved": 10.3
+   },
+   "thompson(k=2,hints=true)": {
+    "sim_true_solved": 22.27,
+    "attempts": 364.52,
+    "dead_share": 0.6552,
+    "high_dead_share": 0.4801,
+    "low_solvable_share": 0.0987,
+    "high_dead_attempts": 174.76,
+    "low_solvable_attempts": 35.8,
+    "low_dead_attempts": 63.48,
+    "high_solvable_attempts": 52.4,
+    "low_solvable_solved": 4.71,
+    "high_solvable_solved": 10.77
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "sim_true_solved": 22.35,
+    "attempts": 364.52,
+    "dead_share": 0.6536,
+    "high_dead_share": 0.4769,
+    "low_solvable_share": 0.0996,
+    "high_dead_attempts": 173.58,
+    "low_solvable_attempts": 36.11,
+    "low_dead_attempts": 64.07,
+    "high_solvable_attempts": 52.49,
+    "low_solvable_solved": 4.78,
+    "high_solvable_solved": 10.77
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "sim_true_solved": 22.81,
+    "attempts": 332.18,
+    "dead_share": 0.6233,
+    "high_dead_share": 0.428,
+    "low_solvable_share": 0.1413,
+    "high_dead_attempts": 142.26,
+    "low_solvable_attempts": 46.75,
+    "low_dead_attempts": 64.87,
+    "high_solvable_attempts": 45.52,
+    "low_solvable_solved": 5.67,
+    "high_solvable_solved": 10.58
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "sim_true_solved": 22.84,
+    "attempts": 325.14,
+    "dead_share": 0.6164,
+    "high_dead_share": 0.4074,
+    "low_solvable_share": 0.1477,
+    "high_dead_attempts": 132.68,
+    "low_solvable_attempts": 47.78,
+    "low_dead_attempts": 67.99,
+    "high_solvable_attempts": 43.64,
+    "low_solvable_solved": 5.74,
+    "high_solvable_solved": 10.52
+   },
+   "thompson(k=2,hints=false)": {
+    "sim_true_solved": 22.87,
+    "attempts": 297.66,
+    "dead_share": 0.5928,
+    "high_dead_share": 0.322,
+    "low_solvable_share": 0.1775,
+    "high_dead_attempts": 96.39,
+    "low_solvable_attempts": 52.38,
+    "low_dead_attempts": 80.71,
+    "high_solvable_attempts": 38.13,
+    "low_solvable_solved": 6.02,
+    "high_solvable_solved": 10.42
+   }
+  },
+  "vs_rr": {
+   "thompson(k=2,hints=true)": {
+    "diff": -0.64,
+    "ci": [
+     -0.93,
+     -0.36
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": -0.56,
+    "ci": [
+     -0.82,
+     -0.31
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": -0.1,
+    "ci": [
+     -0.3,
+     0.09
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": -0.07,
+    "ci": [
+     -0.25,
+     0.1
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": -0.04,
+    "ci": [
+     -0.16,
+     0.07
+    ]
+   }
+  },
+  "vs_thompson": {
+   "thompson_tempered(k=2,high=0.5,low=1)": {
+    "diff": 0.08,
+    "ci": [
+     -0.08,
+     0.25
+    ]
+   },
+   "thompson_tempered(k=2,high=1,low=0.5)": {
+    "diff": 0.54,
+    "ci": [
+     0.3,
+     0.79
+    ]
+   },
+   "thompson_tempered(k=2,high=0.5,low=0.5)": {
+    "diff": 0.57,
+    "ci": [
+     0.33,
+     0.81
+    ]
+   },
+   "thompson(k=2,hints=false)": {
+    "diff": 0.6,
+    "ci": [
+     0.34,
+     0.86
+    ]
+   }
+  },
+  "factorial_solves": {
+   "high_main": {
+    "diff": 0.055,
+    "ci": [
+     -0.03,
+     0.15
+    ]
+   },
+   "low_main": {
+    "diff": 0.515,
+    "ci": [
+     0.3,
+     0.73
+    ]
+   },
+   "interaction": {
+    "diff": -0.05,
+    "ci": [
+     -0.25,
+     0.15
+    ]
+   }
+  },
+  "factorial_solves_97.5": {
+   "high_main": {
+    "diff": 0.055,
+    "ci": [
+     -0.0401,
+     0.16
+    ]
+   },
+   "low_main": {
+    "diff": 0.515,
+    "ci": [
+     0.275,
+     0.765
+    ]
+   },
+   "interaction": {
+    "diff": -0.05,
+    "ci": [
+     -0.29,
+     0.17
+    ]
+   }
+  },
+  "factorial_high_dead_share": {
+   "high_main": {
+    "diff": -0.0119,
+    "ci": [
+     -0.0135,
+     -0.0104
+    ]
+   },
+   "low_main": {
+    "diff": -0.0608,
+    "ci": [
+     -0.0653,
+     -0.0562
+    ]
+   },
+   "interaction": {
+    "diff": -0.0173,
+    "ci": [
+     -0.0205,
+     -0.0141
+    ]
+   }
+  },
+  "factorial_high_dead_attempts": {
+   "high_main": {
+    "diff": -5.38,
+    "ci": [
+     -6.015,
+     -4.765
+    ]
+   },
+   "low_main": {
+    "diff": -36.7,
+    "ci": [
+     -38.8801,
+     -34.54
+    ]
+   },
+   "interaction": {
+    "diff": -8.4,
+    "ci": [
+     -9.8302,
+     -6.93
+    ]
+   }
+  },
+  "factorial_low_solvable_share": {
+   "high_main": {
+    "diff": 0.0036,
+    "ci": [
+     0.0023,
+     0.005
+    ]
+   },
+   "low_main": {
+    "diff": 0.0454,
+    "ci": [
+     0.0409,
+     0.0498
+    ]
+   },
+   "interaction": {
+    "diff": 0.0055,
+    "ci": [
+     0.0027,
+     0.0084
+    ]
+   }
+  },
+  "factorial_low_solvable_attempts": {
+   "high_main": {
+    "diff": 0.67,
+    "ci": [
+     0.225,
+     1.125
+    ]
+   },
+   "low_main": {
+    "diff": 11.31,
+    "ci": [
+     9.99,
+     12.6051
+    ]
+   },
+   "interaction": {
+    "diff": 0.72,
+    "ci": [
+     -0.23,
+     1.67
+    ]
+   }
+  },
+  "factorial_low_solvable_solved": {
+   "high_main": {
+    "diff": 0.07,
+    "ci": [
+     -0.015,
+     0.16
+    ]
+   },
+   "low_main": {
+    "diff": 0.96,
+    "ci": [
+     0.77,
+     1.16
+    ]
+   },
+   "interaction": {
+    "diff": 0.0,
+    "ci": [
+     -0.19,
+     0.18
+    ]
+   }
+  },
+  "factorial_dead_share": {
+   "high_main": {
+    "diff": -0.0043,
+    "ci": [
+     -0.006,
+     -0.0025
+    ]
+   },
+   "low_main": {
+    "diff": -0.0345,
+    "ci": [
+     -0.0404,
+     -0.0288
+    ]
+   },
+   "interaction": {
+    "diff": -0.0054,
+    "ci": [
+     -0.0089,
+     -0.0018
+    ]
+   }
+  }
+ },
+ "false_solve_runs": 0,
+ "holm_b1320": {
+  "high_main": {
+   "p": 0.11,
+   "adjusted_lower": -0.015
+  },
+  "low_main": {
+   "p": 0.0002,
+   "adjusted_lower": 0.2199
+  }
+ },
+ "verdicts": {
+  "P0 TH - RR at b1320: CI < 0 (the loss replicates)": true,
+  "P1 high-tail main effect on high-hint dead share and count at b1320: both CI < 0": true,
+  "P2 low-tail main effect on low-hint solvable share and count at b1320: both CI > 0": true,
+  "P3 high-tail main effect on solves at b1320: Holm CI > 0": false,
+  "P4 low-tail main effect on solves at b1320: Holm CI > 0": true,
+  "P5 HL - TH at b1320: CI > 0": true,
+  "P6 H, L, HL - TH at b330: CI lower > -0.3 (scarce-budget guardrail)": true,
+  "P7 no run with a false solve": true,
+  "Decision (high tail: optimistic hints on dead tasks)": "shifts allocation without a demonstrated yield gain",
+  "Decision (low tail: pessimistic hints on solvable tasks)": "supported",
+  "Closes the gap: P5 and HL - RR at b1320 CI lower > -0.3": false
+ }
+}
